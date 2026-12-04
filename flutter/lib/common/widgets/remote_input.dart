@@ -103,6 +103,7 @@ class _RawTouchGestureDetectorRegionState
   // Mobile zoom/pan runs one update behind, so the jump a finger makes in its
   // last move before lifting can be dropped instead of applied.
   ScaleUpdateDetails? _pendingMobileZoom;
+  final _panLock = TwoFingerPanLock();
 
   // Workaround tap down event when two fingers are used to scale(mobile)
   TapDownDetails? _lastTapDownDetails;
@@ -150,6 +151,7 @@ class _RawTouchGestureDetectorRegionState
       _touchNow[e.pointer] = e.localPosition;
     }
     if (down || up) _touchStart = Map.of(_touchNow);
+    if (down || up) _panLock.reset();
     if (up) _pendingMobileZoom = null;
   }
 
@@ -158,7 +160,12 @@ class _RawTouchGestureDetectorRegionState
     // Once a finger has lifted, the other one alone neither zooms nor pans.
     _pendingMobileZoom = d.pointerCount == 2 ? d : null;
     if (previous == null || _pendingMobileZoom == null) return;
-    ffi.canvasModel.updateScale(previous.scale / _scale, previous.focalPoint);
+    final touches = _touchNow.values.toList();
+    final panOnly =
+        touches.length == 2 && _panLock.update(touches[0], touches[1]);
+    if (!panOnly) {
+      ffi.canvasModel.updateScale(previous.scale / _scale, previous.focalPoint);
+    }
     _scale = previous.scale;
     ffi.canvasModel.panX(previous.focalPointDelta.dx);
     ffi.canvasModel.panY(previous.focalPointDelta.dy);
