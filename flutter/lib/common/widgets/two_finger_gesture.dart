@@ -10,7 +10,8 @@ enum TwoFingerGesture { undecided, zoom, scroll }
 /// ratio into pixels of spread change when finger positions are unknown.
 const double kTwoFingerAssumedSpan = 200;
 
-/// Decide once a finger (or the spread/midpoint) has moved this far, in logical pixels.
+/// Decide once a finger (or the spread/midpoint) has moved this far, in logical
+/// pixels; twice as far unless both fingers clearly move with or against each other.
 const double kTwoFingerDecideDistance = 16;
 
 /// Logical pixels of finger movement per remote wheel step.
