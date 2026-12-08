@@ -855,6 +855,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Klavye modu"),
         ("Enable Unicode input", "Unicode girişini etkinleştir"),
         ("unicode-input-tip", "KeePassXC Auto-Type gibi araçların gönderdiği Unicode metnini yakalar. Giriş kaynağı 1 gerektirir."),
+        ("Remote terminal access requires an active desktop session", "Terminale uzaktan erişim için etkin bir masaüstü oturumu gerekir"),
         ("Public server sign-in", ""),
         ("public_account_tip", ""),
         ("Signed in to the public server as {}", ""),

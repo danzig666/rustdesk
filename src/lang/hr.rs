@@ -855,6 +855,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Način rada tipkovnice"),
         ("Enable Unicode input", "Omogući Unicode unos"),
         ("unicode-input-tip", "Hvatanje Unicode teksta koji šalju alati poput KeePassXC Auto-Type. Potreban je izvor unosa 1."),
+        ("Remote terminal access requires an active desktop session", "Za udaljeni pristup terminalu potrebna je aktivna sesija radne površine"),
         ("Public server sign-in", ""),
         ("public_account_tip", ""),
         ("Signed in to the public server as {}", ""),

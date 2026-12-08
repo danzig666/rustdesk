@@ -855,6 +855,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Billentyűzetmód"),
         ("Enable Unicode input", "Unicode-bevitel engedélyezése"),
         ("unicode-input-tip", "Az olyan eszközök által küldött Unicode-szöveg rögzítése, mint a KeePassXC Auto-Type. Az 1. bemeneti forrást igényli."),
+        ("Remote terminal access requires an active desktop session", "A terminál távoli eléréséhez aktív asztali munkamenet szükséges"),
         ("Public server sign-in", "Bejelentkezés a nyilvános kiszolgálóra"),
         ("public_account_tip", "A nyilvános RustDesk kiszolgáló csak bejelentkezett felhasználókat enged csatlakozni. Itt egy ingyenes fiókkal jelentkezhet be; csak a nyilvános kiszolgálón keresztüli kapcsolatokhoz használjuk."),
         ("Signed in to the public server as {}", "Bejelentkezve a nyilvános kiszolgálóra: {}"),
