@@ -66,7 +66,7 @@ fn launch_verified_update(
             }
         }
         "msi" => {
-            if let Err(err) = install_verified_msi(update_path, expected_sha256, false) {
+            if let Err(err) = install_verified_msi_in_app(update_path, expected_sha256) {
                 bail!("Failed to run the update msi: {}", err);
             }
         }
@@ -149,6 +149,39 @@ pub(super) fn install_verified_msi(
     )
 }
 
+// The wizard's files-in-use check runs before the MSI stops the service, so a
+// click on Update installs quietly. That closes this window; reopen it unelevated.
+fn install_verified_msi_in_app(msi: &str, expected_sha256: &str) -> ResultType<()> {
+    let update = ProtectedInstallFile::copy_verified(Path::new(msi), expected_sha256)?;
+    let (_, _, _, exe) = super::get_install_info();
+    let script = with_app_relaunch(
+        verified_msi_install_commands(update.path(), true)?,
+        Path::new(&exe),
+    )?;
+    run_cmds(
+        InstallCommands {
+            script,
+            files: vec![update],
+        },
+        false,
+        "update-msi",
+    )
+}
+
+fn with_app_relaunch(commands: String, exe: &Path) -> ResultType<String> {
+    const AFTER_MSIEXEC: &str = "set \"RUSTDESK_MSI_EXIT_CODE=%ERRORLEVEL%\"\r\n";
+    if !commands.contains(AFTER_MSIEXEC) {
+        bail!("Unexpected msi update commands");
+    }
+    let exe = path_for_cmd_environment(exe)?;
+    let relaunch = format!(
+        "{AFTER_MSIEXEC}\
+         set \"RUSTDESK_INSTALLED_EXE={exe}\"\r\n\
+         if \"%RUSTDESK_MSI_EXIT_CODE%\"==\"0\" start \"\" \"%SystemRoot%\\explorer.exe\" \"%RUSTDESK_INSTALLED_EXE%\"\r\n"
+    );
+    Ok(commands.replacen(AFTER_MSIEXEC, &relaunch, 1))
+}
+
 fn clear_custom_client_staging_after_launch_failure(
     staging_dir: &Path,
     launch_result: &ResultType<()>,
@@ -201,4 +234,27 @@ fn schedule_file_removal_on_reboot(path: &Path) -> ResultType<()> {
         )
     })?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn in_app_msi_update_is_quiet_and_reopens_the_app() {
+        let commands = with_app_relaunch(
+            verified_msi_install_commands(Path::new(r"C:\Temp\update.msi"), true).unwrap(),
+            Path::new(r"C:\Program Files\RustDesk\rustdesk.exe"),
+        )
+        .unwrap();
+        assert!(commands.contains(" /qn "));
+        let msiexec = commands.find("msiexec.exe").unwrap();
+        let relaunch = commands
+            .find(r#"explorer.exe" "%RUSTDESK_INSTALLED_EXE%""#)
+            .unwrap();
+        assert!(msiexec < relaunch);
+        assert!(
+            commands.contains(r#"RUSTDESK_INSTALLED_EXE=C:\Program Files\RustDesk\rustdesk.exe"#)
+        );
+    }
 }
