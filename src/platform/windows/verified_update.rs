@@ -177,7 +177,9 @@ fn with_app_relaunch(commands: String, exe: &Path) -> ResultType<String> {
     let relaunch = format!(
         "{AFTER_MSIEXEC}\
          set \"RUSTDESK_INSTALLED_EXE={exe}\"\r\n\
-         if \"%RUSTDESK_MSI_EXIT_CODE%\"==\"0\" start \"\" \"%SystemRoot%\\explorer.exe\" \"%RUSTDESK_INSTALLED_EXE%\"\r\n"
+         if \"%RUSTDESK_MSI_EXIT_CODE%\"==\"0\" set \"RUSTDESK_REOPEN=1\"\r\n\
+         if \"%RUSTDESK_MSI_EXIT_CODE%\"==\"3010\" set \"RUSTDESK_REOPEN=1\"\r\n\
+         if defined RUSTDESK_REOPEN start \"\" \"%SystemRoot%\\explorer.exe\" \"%RUSTDESK_INSTALLED_EXE%\"\r\n"
     );
     Ok(commands.replacen(AFTER_MSIEXEC, &relaunch, 1))
 }
