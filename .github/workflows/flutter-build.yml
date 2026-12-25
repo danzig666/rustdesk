@@ -772,7 +772,7 @@ jobs:
             echo
             if [ -n "$prev" ]; then
               prev_sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${prev}" --jq .sha)
-              git log --first-parent --format='- %s' "${prev_sha}..${GITHUB_SHA}" | grep -v '^- CI:' || echo "- Rebuild, no app changes"
+              bash res/update/release_changes.sh "$prev_sha" "$GITHUB_SHA" || echo "- See the commit history"
             else
               echo "- First signed build"
             fi
