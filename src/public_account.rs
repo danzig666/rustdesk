@@ -8,7 +8,6 @@ use hbb_common::config::LocalConfig;
 #[cfg(feature = "flutter")]
 const API_SERVER: &str = "https://admin.rustdesk.com";
 const OPTION_TOKEN: &str = "public-server-access-token";
-#[cfg(feature = "flutter")]
 const OPTION_USER: &str = "public-server-user";
 // `OidcSession`'s state once the account service has answered.
 #[cfg(feature = "flutter")]
@@ -85,7 +84,16 @@ pub fn auth_result() -> String {
         .to_string()
 }
 
-#[cfg(feature = "flutter")]
+/// Whether a connection error is the public server refusing signed-out users.
+/// Mirrors `isPublicSignInError` in `extra_servers.dart`.
+pub fn is_sign_in_required(err: &str) -> bool {
+    let err = err.to_lowercase();
+    err.contains("require")
+        && ["log in", "login", "sign in"]
+            .iter()
+            .any(|s| err.contains(s))
+}
+
 pub fn logout() {
     LocalConfig::set_option(OPTION_TOKEN.to_owned(), String::new());
     LocalConfig::set_option(OPTION_USER.to_owned(), String::new());
@@ -101,5 +109,17 @@ mod tests {
         assert_eq!(token_for(None), "");
         assert_eq!(token_for(Some(&via("backup.example.com:21116"))), "");
         assert_eq!(token_for(Some(&via("public"))), access_token());
+    }
+
+    #[test]
+    fn the_public_servers_refusal_asks_for_a_sign_in() {
+        assert!(is_sign_in_required(
+            "The connection is not allowed.\n\nDue to ongoing scamming and botnet abuse, this \
+             public server currently requires users to log in before connecting."
+        ));
+        assert!(!is_sign_in_required(
+            "Failed to connect: the target device is offline or does not exist."
+        ));
+        assert!(!is_sign_in_required("ID does not exist"));
     }
 }

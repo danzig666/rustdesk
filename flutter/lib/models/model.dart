@@ -42,6 +42,7 @@ import 'package:vector_math/vector_math.dart' show Vector2;
 import '../common.dart';
 import '../utils/image.dart' as img;
 import '../common/widgets/dialog.dart';
+import '../common/widgets/extra_servers.dart';
 import 'input_model.dart';
 import 'platform_model.dart';
 import 'package:flutter_hbb/utils/scale.dart';
@@ -1100,7 +1101,7 @@ class FfiModel with ChangeNotifier {
       }
       msgBox(sessionId, type, title, text, link, dialogManager,
           hasCancel: hasCancel,
-          reconnect: hasRetry ? reconnect : null,
+          reconnect: hasRetry || isPublicSignInError(text) ? reconnect : null,
           reconnectTimeout: hasRetry ? _reconnects : null,
           onSubmit: onSubmit);
     }

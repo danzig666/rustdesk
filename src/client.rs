@@ -454,6 +454,7 @@ impl Client {
         if extras.is_empty() {
             return Err(first_err);
         }
+        let mut sign_in_err = None;
         for (server, srv_key) in extras {
             log::info!("{peer} failed on the primary server ({first_err}), trying {server}");
             interface.get_lch().write().unwrap().other_server =
@@ -479,9 +480,20 @@ impl Client {
                 }
                 Err(e) => log::info!("{peer} failed on the extra server too: {e}"),
             }
+            if let Err(e) = res {
+                if server == crate::rendezvous_targets::PUBLIC_SERVER
+                    && crate::public_account::is_sign_in_required(&e.to_string())
+                {
+                    // A token sent with this request is no longer valid.
+                    crate::public_account::logout();
+                    sign_in_err = Some(e);
+                }
+            }
         }
         interface.get_lch().write().unwrap().other_server = None;
-        Err(first_err)
+        // The public server reports an offline peer before asking for a sign-in, so its refusal
+        // means the peer is reachable there.
+        Err(sign_in_err.unwrap_or(first_err))
     }
 
     /// Start a new connection.
