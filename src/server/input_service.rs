@@ -1307,6 +1307,21 @@ pub fn handle_mouse_simulation_(evt: &MouseEvent, conn: i32) {
         return;
     }
 
+    // Moving the mouse now would cancel a sleep the remote user has just asked for.
+    #[cfg(windows)]
+    if matches!(
+        evt.mask & MOUSE_TYPE_MASK,
+        MOUSE_TYPE_MOVE | MOUSE_TYPE_MOVE_RELATIVE
+    ) && crate::platform::display_off::just_turned_off()
+    {
+        hbb_common::throttled_log!(
+            Duration::from_secs(5),
+            info,
+            "The screen has just turned off, ignoring remote mouse movement"
+        );
+        return;
+    }
+
     #[cfg(windows)]
     crate::platform::windows::try_change_desktop();
     let buttons = evt.mask >> 3;
